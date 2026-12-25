@@ -1,4 +1,4 @@
-const CACHE = 'dino-math-quest-v3-audio-library';
+const CACHE = 'dino-math-quest-v4-reading-font';
 const APP_ROOT = self.registration.scope;
 const appUrl = path => new URL(path.replace(/^\//, ''), APP_ROOT).toString();
 const SHELL = appUrl('./');
@@ -36,6 +36,20 @@ function bundleUrlsFromShell(html) {
   return [...urls];
 }
 
+// The reading font is named only inside the built CSS. Without it, an offline
+// launch falls back to a system font whose "a" and "g" do not match the letters
+// Charlotte is taught to write.
+async function cacheFonts(cache, cssUrl) {
+  const css = await cache.match(cssUrl, MATCH);
+  if (!css) return;
+  const urls = new Set();
+  for (const match of (await css.text()).matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) {
+    const url = new URL(match[1], cssUrl);
+    if (url.origin === self.location.origin) urls.add(url.toString());
+  }
+  await Promise.all([...urls].map(url => cache.add(url).catch(() => undefined)));
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
@@ -46,6 +60,7 @@ self.addEventListener('install', event => {
 
     const bundles = bundleUrlsFromShell(await shell.text());
     await Promise.all(bundles.map(url => cache.add(url).catch(() => undefined)));
+    await Promise.all(bundles.filter(url => new URL(url).pathname.endsWith('.css')).map(url => cacheFonts(cache, url).catch(() => undefined)));
 
     // Audio must be ready before an airplane-mode session. The public manifest
     // is the source of truth, so a new curated library updates with one cache

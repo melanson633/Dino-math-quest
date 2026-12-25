@@ -41,13 +41,29 @@ All paths below are under `artifacts/dino-math-quest/src/`.
 | `components/TriDino.tsx` | 29 | Mascot |
 | `lib/utils.ts` | 6 | `cn()` only |
 
+### Dino Trail (`trail/`, added 2026-12-25)
+
+About 2,300 lines. The main learning path: 22 activities, 88 levels, sound off.
+Line counts in the table above predate it.
+
+| File | Role |
+| --- | --- |
+| `trail/skills.ts` | The skill map: names, levels, standards, home tips. Start here |
+| `trail/words.ts` | Word bank split by sound, ladders, heart words, sorts |
+| `trail/rounds.ts` | Makes a round for a skill and level; `auditRound` rejects unfair ones |
+| `trail/engine.ts` | Silent difficulty: what comes next, level up, level down |
+| `trail/TrailScreen.tsx` | Map, play loop, end of trip |
+| `trail/acts{Words,Math,Shapes}.tsx` | The activities. `kit.tsx` holds shared parts |
+| `trail/blocks.ts`, `trail/glyphs.ts` | Pattern-block geometry; letter and number strokes |
+| `trail/LearningView.tsx` | Grown-up view inside Settings |
+
 ## How screens connect
 
 There is **no router**. `App.tsx` switch-renders on `state.currentScreen`, and the
 whole app is wrapped in `GameProvider`.
 
 ```
-ScreenType = home | puzzle | spelling | speech | music
+ScreenType = home | trail | puzzle | spelling | speech | music
            | adventure-preview | dinoden | biome-unlock | dino-reward
 ```
 
@@ -86,10 +102,11 @@ window for no gain:
 
 ## Verification
 
-There is **no test runner**. The only meaningful checks are:
+There is no general test runner. The checks are:
 
 1. `pnpm run typecheck` — passes clean at `20e46f9`.
-2. Launching the app and playing it (see `AGENTS.md` → Running).
+2. `pnpm run test:trail` and `pnpm run test:trail-play` — Dino Trail only (see `AGENTS.md`).
+3. Launching the app and playing it (see `AGENTS.md` → Running).
 
-Because there are no tests, behavioral claims must come from an actual play-through.
+Outside Dino Trail there are no tests, so behavioral claims must come from an actual play-through.
 `docs/dogfood/` holds recorded play-through findings.

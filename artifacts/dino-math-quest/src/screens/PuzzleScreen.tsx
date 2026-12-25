@@ -357,7 +357,7 @@ function CelebrationOverlay({ onDone }: { onDone: () => void }) {
         <div className="rounded-[2rem] bg-white/90 px-10 py-6 shadow-2xl text-center">
           <p className="text-[5rem] leading-none">🎉</p>
           <p className="mt-2 text-2xl font-black text-emerald-700">Amazing!</p>
-          <p className="text-base font-bold text-slate-500">5 in a row!</p>
+          <p className="text-base font-bold text-slate-500">You got 5 more!</p>
         </div>
       </motion.div>
       {/* Emoji rain */}

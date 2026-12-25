@@ -18,6 +18,10 @@ export function BiomeUnlockScreen() {
       showPendingDinoReward();
       return;
     }
+    if (state.selectedLearningAreaId === 'trail') {
+      goToScreen('trail');
+      return;
+    }
     // Spelling wins unlock biomes too — continue where the child was playing.
     if (state.selectedLearningAreaId === 'spelling') {
       goToScreen('spelling');

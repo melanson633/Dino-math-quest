@@ -1,4 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&display=swap');
+@import "@fontsource/andika/latin-400.css";
+@import "@fontsource/andika/latin-700.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -109,3 +111,11 @@
   65%  { transform: scale(1.3)  rotate(6deg); }
   100% { transform: scale(1)    rotate(0deg); }
 }
+
+/* Andika is drawn for new readers: one-story a and g, and b d p q that are not mirror images. */
+.font-read { font-family: 'Andika', 'Comic Sans MS', sans-serif; }
+
+@keyframes trail-pulse { 0%, 100% { outline-color: rgb(249 115 22 / 0.95); outline-offset: 2px; } 50% { outline-color: rgb(249 115 22 / 0.35); outline-offset: 8px; } }
+.trail-pulse { outline: 6px solid rgb(249 115 22); animation: trail-pulse 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { .trail-pulse { animation: none; } }

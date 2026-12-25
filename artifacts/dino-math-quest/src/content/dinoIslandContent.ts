@@ -2,7 +2,7 @@ import { parse } from 'yaml';
 import dinoIslandYaml from './dino-island.yaml?raw';
 
 export type CompanionId = 'none' | 'mama' | 'dada' | 'river' | 'gracie' | 'max';
-export type LearningAreaId = 'math' | 'spelling' | 'speech' | 'music';
+export type LearningAreaId = 'math' | 'spelling' | 'speech' | 'music' | 'trail';
 export type LearningAreaStatus = 'playable' | 'scaffold';
 export type DifficultyPace = 'quicker' | 'gentle';
 

@@ -88,6 +88,9 @@ function LetterBuildRound({
   const [message, setMessage] = useState('Tap the letters in order.');
   const [phonicsPulse, setPhoncisPulse] = useState(false);
   const [stampComplete, setStampComplete] = useState(false);
+  // With the sound off, a picture cannot say "mama" or "we". The word itself is
+  // shown first, then hides as soon as she starts: look, cover, spell.
+  const [peek, setPeek] = useState(true);
 
   const choices = useMemo(() => {
     // Reserve the answer's letters FIRST, then fill the remaining slots with
@@ -106,7 +109,9 @@ function LetterBuildRound({
   const wordColumns = Math.min(word.word.length, 6);
 
   const tapLetter = (letter: string) => {
+    if (letters.length >= word.word.length || !word.word.startsWith(built)) return;
     playTap();
+    setPeek(false);
     const next = [...letters, letter].slice(0, word.word.length);
     setLetters(next);
     const nextBuilt = next.join('');
@@ -136,11 +141,12 @@ function LetterBuildRound({
       return;
     }
 
-    setMessage('Good try. The boxes will clear.');
+    // Only the last letter goes back. Wiping eight good letters for one slip
+    // told her the whole word was wrong. The word shows again to look at.
+    setMessage('Good try. Look at the word.');
     setTimeout(() => {
-      setLetters([]);
-      setStampComplete(false);
-      setMessage('Tap the letters in order.');
+      setLetters(letters);
+      setPeek(true);
       onError();
     }, 650);
   };
@@ -151,6 +157,16 @@ function LetterBuildRound({
       <div className="flex justify-center">
         <PhonicsBadge sound={sound} pulse={phonicsPulse} />
       </div>
+
+      <button
+        type="button"
+        data-testid="button-spelling-peek"
+        onClick={() => { playTap(); setPeek(true); }}
+        disabled={complete}
+        className="mx-auto min-h-[60px] rounded-3xl border-4 border-amber-300 bg-amber-50 px-8 text-3xl font-black tracking-[0.15em] text-slate-800"
+      >
+        {complete || peek ? word.word : '👀'}
+      </button>
 
       {/* Letter build boxes */}
       <div className="rounded-[28px] border-4 border-white bg-white/90 p-3 shadow-xl sm:p-4">
@@ -221,9 +237,10 @@ function WordFamilyRound({
     const shuffledWords = shuffle(family.words);
     const target = shuffledWords[0];
 
-    // Distractors: other families' words
+    // One foil shares the ending, so the family sign alone cannot give it away:
+    // she has to read the first letter too.
     const otherFamilies = WORD_FAMILIES.filter((f) => f.id !== family.id);
-    const distractors = shuffle(otherFamilies.flatMap((f) => f.words)).slice(0, 2);
+    const distractors = [shuffledWords[1], shuffle(otherFamilies.flatMap((f) => f.words))[0]];
 
     const opts = shuffle([
       { label: target.word, isCorrect: true },
@@ -351,7 +368,9 @@ function FirstSoundRound({
       <div className="rounded-[28px] border-4 border-white bg-white/85 p-6 shadow-xl text-center">
         <span className="text-8xl leading-none" aria-hidden="true">{word.icon}</span>
         <p className="mt-3 text-xl font-black text-slate-800">{word.clue}</p>
-        <p className="mt-1 text-base font-bold text-sky-600">{message}</p>
+        {/* The rest of the word is in print, so WE and MAMA are solvable in silence. */}
+        <p className="mt-1 text-4xl font-black tracking-[0.12em] text-slate-700">{selected === correctLetter ? correctLetter : '_'}{word.word.slice(1)}</p>
+        <p className="mt-1 text-base font-bold text-sky-700">{message}</p>
       </div>
 
       {/* 3 large letter choices */}

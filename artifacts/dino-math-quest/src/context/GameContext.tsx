@@ -4,8 +4,10 @@ import { BIOMES } from '../lib/biomes';
 import { DINOS } from '../lib/dinos';
 import { generatePuzzle, Puzzle, PuzzleDifficulty } from '../lib/puzzles';
 import { CompanionId, LearningAreaId } from '../content/dinoIslandContent';
+import { newTrail, pickNext, recordRound, sanitizeTrail, skillState, TRIP_LENGTH, type RoundResult, type TrailState, type Trip } from '../trail/engine';
+import type { SkillId } from '../trail/skills';
 
-export type ScreenType = 'home' | 'puzzle' | 'spelling' | 'speech' | 'music' | 'adventure-preview' | 'dinoden' | 'biome-unlock' | 'dino-reward';
+export type ScreenType = 'home' | 'puzzle' | 'spelling' | 'speech' | 'music' | 'trail' | 'adventure-preview' | 'dinoden' | 'biome-unlock' | 'dino-reward';
 export type MathPace = 'gentle' | 'balanced' | 'stretch';
 export type SpeechSupport = 'light' | 'steady';
 
@@ -28,6 +30,8 @@ interface GameState {
   pendingDinoReward: boolean;
   /** Spelling's silent difficulty band. Persisted so an earned level survives restarts. */
   spellingBand: PuzzleDifficulty;
+  /** Dino Trail's learner model and the trip in progress. */
+  trail: TrailState;
   adultSettings: AdultSettings;
 }
 
@@ -42,6 +46,7 @@ const defaultState: GameState = {
   lastUnlockedDinoId: null,
   pendingDinoReward: false,
   spellingBand: 'support',
+  trail: newTrail(),
   adultSettings: {
     mathPace: 'balanced',
     speechSupport: 'steady',
@@ -70,6 +75,10 @@ interface GameContextType {
   goToScreen: (screen: ScreenType) => void;
   answerPuzzle: (isCorrect: boolean) => void;
   recordSpellingResult: (isCorrect: boolean) => void;
+  /** Start a short trip: one stop she chose, or null to let the trail choose. */
+  beginTrip: (focus: SkillId | null) => void;
+  setTrip: (trip: Trip | null) => void;
+  finishTrailRound: (skill: SkillId, level: number, result: RoundResult) => void;
   toggleMute: () => void;
   updateAdultSettings: (settings: Partial<AdultSettings>) => void;
   resetGame: () => void;
@@ -82,7 +91,7 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 
 /** Every value App's screen switch can render. Used to sanitize persisted state. */
 const KNOWN_SCREENS: ScreenType[] = [
-  'home', 'puzzle', 'spelling', 'speech', 'music',
+  'home', 'puzzle', 'spelling', 'speech', 'music', 'trail',
   'adventure-preview', 'dinoden', 'biome-unlock', 'dino-reward',
 ];
 
@@ -131,6 +140,7 @@ function sanitizePersistedState(parsed: Partial<GameState>): GameState {
   if (!SPELLING_BANDS.includes(merged.spellingBand)) {
     merged.spellingBand = defaultState.spellingBand;
   }
+  merged.trail = sanitizeTrail(parsed.trail);
   // Only the biome-unlock screen hands the queued reveal on, and reopening the
   // app never lands there, so a persisted flag would have no one to consume it.
   merged.pendingDinoReward = merged.pendingDinoReward === true && merged.currentScreen === 'biome-unlock';
@@ -146,7 +156,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(saved);
         // Always land on home or puzzle when reopening — never on a transition screen
         if (parsed.currentScreen === 'biome-unlock' || parsed.currentScreen === 'dino-reward') {
-          parsed.currentScreen = 'puzzle';
+          parsed.currentScreen = parsed.selectedLearningAreaId === 'trail' ? 'trail' : 'puzzle';
         }
         return sanitizePersistedState(parsed);
       } catch (e) {}
@@ -238,7 +248,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const nextScreenByArea: Partial<Record<LearningAreaId, ScreenType>> = {
       spelling: 'spelling',
       speech: 'speech',
-      music: 'music'
+      music: 'music',
+      trail: 'trail'
     };
 
     setState(s => ({
@@ -314,7 +325,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
    * spelling (origin 'spelling') so every area's wins earn the same rewards.
    * The caller owns answer sounds, streaks and difficulty.
    */
-  const applyCorrectProgress = (s: GameState, origin: 'puzzle' | 'spelling'): GameState => {
+  const applyCorrectProgress = (s: GameState, origin: 'puzzle' | 'spelling' | 'trail'): GameState => {
     const stayed = s.currentScreen === origin;
     const newTotal = s.totalCorrect + 1;
     let newBiome = s.currentBiome;
@@ -444,6 +455,31 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  const nextStop = (trail: TrailState, focus: SkillId | null) => {
+    if (!focus) return pickNext(trail, Math.random);
+    const lv = skillState(trail, focus).lv;
+    return { skill: focus, level: trail.ease ? Math.max(0, lv - 1) : lv };
+  };
+
+  const setTrip = (trip: Trip | null) => setState(s => ({ ...s, trail: { ...s.trail, trip } }));
+
+  const beginTrip = (focus: SkillId | null) => {
+    setState(s => ({ ...s, trail: { ...s.trail, trip: { focus, step: 0, now: nextStop(s.trail, focus) } } }));
+  };
+
+  /** Every finished round banks collection progress: on the trail each one ends in success, with as much help as it took. */
+  const finishTrailRound = (skill: SkillId, level: number, result: RoundResult) => {
+    setState(s => {
+      const learned = recordRound(s.trail, skill, level, result, s.adultSettings.mathPace === 'gentle' ? 3 : 2);
+      const trip = s.trail.trip;
+      const step = (trip?.step ?? 0) + 1;
+      return {
+        ...applyCorrectProgress(s, 'trail'),
+        trail: { ...learned, trip: trip && { focus: trip.focus, step, now: step < TRIP_LENGTH ? nextStop(learned, trip.focus) : null } }
+      };
+    });
+  };
+
   return (
     <GameContext.Provider value={{
       state, puzzle, settingsOpen,
@@ -451,6 +487,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       openSettings, closeSettings,
       selectCompanion, startLearningArea,
       startGame, goToScreen, answerPuzzle, recordSpellingResult,
+      beginTrip, setTrip, finishTrailRound,
       toggleMute, updateAdultSettings, resetGame, newPuzzle,
       clearCelebration, showPendingDinoReward
     }}>

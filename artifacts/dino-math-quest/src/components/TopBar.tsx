@@ -112,7 +112,7 @@ export function TopBar() {
         <button
           data-testid="button-dinoden"
           onClick={() => goToScreen('dinoden')}
-          className="w-16 h-16 rounded-full bg-white/30 backdrop-blur border-2 border-white/50 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+          className="w-16 h-16 rounded-full bg-slate-800/45 backdrop-blur border-2 border-white/70 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
           aria-label="Dino Den"
         >
           <span className="text-3xl">🦕</span>
@@ -146,7 +146,7 @@ export function TopBar() {
           <button
             data-testid="button-mute"
             onClick={toggleMute}
-            className="w-16 h-16 rounded-full bg-white/30 backdrop-blur border-2 border-white/50 flex items-center justify-center shadow-lg active:scale-95 transition-transform text-white"
+            className="w-16 h-16 rounded-full bg-slate-800/45 backdrop-blur border-2 border-white/70 flex items-center justify-center shadow-lg active:scale-95 transition-transform text-white"
             aria-label={state.muteAudio ? 'Unmute' : 'Mute'}
           >
             {state.muteAudio ? <VolumeX size={28} /> : <Volume2 size={28} />}
@@ -154,7 +154,7 @@ export function TopBar() {
           <button
             data-testid="button-settings"
             onClick={openSettings}
-            className="w-16 h-16 rounded-full bg-white/30 backdrop-blur border-2 border-white/50 flex items-center justify-center shadow-lg active:scale-95 transition-transform text-white"
+            className="w-16 h-16 rounded-full bg-slate-800/45 backdrop-blur border-2 border-white/70 flex items-center justify-center shadow-lg active:scale-95 transition-transform text-white"
             aria-label="Settings"
           >
             <Settings size={28} />
