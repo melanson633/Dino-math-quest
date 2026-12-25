@@ -78,7 +78,13 @@ those contain prior conclusions that will anchor you to an earlier thread's fram
 - Preview a production build: `pnpm run preview:dino`.
 - Typecheck everything: `pnpm run typecheck`. Passes clean as of `20e46f9`.
 - Build everything: `pnpm run build`.
-- There is no test runner. **Typecheck plus an actual play-through is the only
+- Dino Trail has two checks. There is no general test runner.
+  - `pnpm run test:trail` — builds 132,000 rounds, checks each is fair, and runs
+    simulated children through the difficulty engine. A few seconds, no browser.
+  - `pnpm run test:trail-play` — plays all 88 levels in a real browser. Needs
+    `pnpm run dev:dino` running. `VIEW=phone`, `ONLY=<skill>`, `SHOTS=<dir>` and
+    `CHROMIUM_PATH=<binary>` are optional.
+- For everything else, **typecheck plus an actual play-through is the only
   meaningful verification** — behavioral claims need a play-through, not a code read.
 - `pnpm install` may still print a `preinstall: Use pnpm instead` failure at the end
   on Windows. The install itself succeeded; the root guard misreads the user agent.
@@ -99,6 +105,10 @@ those contain prior conclusions that will anchor you to an earlier thread's fram
 - Preserve `data-testid` attributes on interactive game controls.
 - Treat `src/context/GameContext.tsx` as the main state/persistence owner. It serializes progress to `localStorage` under `dino-math-quest-state`.
 - Puzzle/progression source files in `src/lib/` are coupled: update `biomes.ts`, `dinos.ts`, and `puzzles.ts` together when changing progression.
+- Dino Trail lives in `src/trail/`. **It must be complete and clear with the sound off.** Skills and
+  standards are in `skills.ts`; rounds and their fairness audit are in `rounds.ts`; difficulty is in
+  `engine.ts`. Add a rule to `auditRound` when you find an unfair round. Never offer a sound-alike
+  letter as a wrong answer (`k` for *cup*).
 - Audio is synthesized in `src/lib/audio.ts`; avoid restarting background music on every state update.
 - Generated files under `lib/api-client-react/src/generated/` and `lib/api-zod/src/generated/` should be regenerated, not hand-edited.
 

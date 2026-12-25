@@ -5,6 +5,7 @@ import { PuzzleScreen } from './screens/PuzzleScreen';
 import { AdventurePreviewScreen } from './screens/AdventurePreviewScreen';
 import { SpellingAdventureScreen } from './screens/SpellingAdventureScreen';
 import { SpeechAdventureScreen } from './screens/SpeechAdventureScreen';
+import { TrailScreen } from './trail/TrailScreen';
 import { MusicDenScreen } from './screens/MusicDenScreen';
 import { DinoDenScreen } from './screens/DinoDenScreen';
 import { BiomeUnlockScreen } from './screens/BiomeUnlockScreen';
@@ -15,7 +16,7 @@ import { TopBar } from './components/TopBar';
 function AppRoot() {
   const { state, settingsOpen, closeSettings } = useGame();
 
-  const showTopBar = state.currentScreen === 'home' || state.currentScreen === 'puzzle' || state.currentScreen === 'spelling' || state.currentScreen === 'speech' || state.currentScreen === 'music' || state.currentScreen === 'adventure-preview';
+  const showTopBar = state.currentScreen === 'home' || state.currentScreen === 'puzzle' || state.currentScreen === 'spelling' || state.currentScreen === 'speech' || state.currentScreen === 'music' || state.currentScreen === 'trail' || state.currentScreen === 'adventure-preview';
 
   return (
     <div className="bg-gray-800 min-h-[100dvh] w-full flex justify-center items-center">
@@ -28,6 +29,7 @@ function AppRoot() {
         {state.currentScreen === 'spelling' && <SpellingAdventureScreen />}
         {state.currentScreen === 'speech' && <SpeechAdventureScreen />}
         {state.currentScreen === 'music' && <MusicDenScreen />}
+        {state.currentScreen === 'trail' && <TrailScreen />}
         {state.currentScreen === 'adventure-preview' && <AdventurePreviewScreen />}
         {state.currentScreen === 'dinoden' && <DinoDenScreen />}
         {state.currentScreen === 'biome-unlock' && <BiomeUnlockScreen />}

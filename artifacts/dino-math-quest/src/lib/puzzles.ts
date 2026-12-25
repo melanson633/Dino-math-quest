@@ -329,39 +329,21 @@ function generatePatternCompletion(): Puzzle {
   const pairIdx = Math.floor(Math.random() * PATTERN_PAIRS.length);
   const [a, b] = PATTERN_PAIRS[pairIdx];
 
-  // Randomly choose pattern type: AB, ABB, AABB
-  const patternType = shuffle(['AB', 'ABB', 'AABB'])[0];
-  let sequence: string;
-  let answer: string;
+  const [name, unit] = shuffle<[string, string[]]>([['AB', [a, b]], ['ABB', [a, b, b]], ['AAB', [a, a, b]], ['AABB', [a, a, b, b]]])[0];
+  // Two full turns, then stop anywhere, so the answer is not always the second picture.
+  const shown = unit.length * 2 + randomInt(name === 'AB' ? 1 : 0, unit.length - 1);
+  const sequence = Array.from({ length: shown }, (_, i) => unit[i % unit.length]).join('') + '\u2753';
+  const answer = unit[shown % unit.length];
 
-  if (patternType === 'AB') {
-    // ABABAB? → answer is A or B depending on position
-    // Show: ABABAB? where ? = A (next in cycle)
-    sequence = `${a}${b}${a}${b}${a}${b}${a}❓`;
-    answer = b;
-  } else if (patternType === 'ABB') {
-    // ABBABB? → answer is A
-    sequence = `${a}${b}${b}${a}${b}${b}${a}❓`;
-    answer = b;
-  } else {
-    // AABB: AABBAABB? → answer is A
-    sequence = `${a}${a}${b}${b}${a}${a}${b}❓`;
-    answer = b;
-  }
-
-  const wrongOptions = shuffle(
-    PATTERN_PAIRS.filter((_, i) => i !== pairIdx).map(p => p[Math.floor(Math.random() * 2)])
-  );
+  // Both pictures from the pattern are offered. With only one of them on offer,
+  // the answer could be found by matching, without seeing the pattern at all.
+  const other = shuffle(PATTERN_PAIRS.filter((_, i) => i !== pairIdx))[0][0];
   const options = shuffle([
     { id: 'c',  label: answer, isCorrect: true },
-    { id: 'w1', label: wrongOptions[0], isCorrect: false },
-    { id: 'w2', label: wrongOptions[1], isCorrect: false }
+    { id: 'w1', label: answer === a ? b : a, isCorrect: false },
+    { id: 'w2', label: other, isCorrect: false }
   ]);
-
-  let patternCue = '';
-  if (patternType === 'AB') patternCue = `${a} then ${b}`;
-  else if (patternType === 'ABB') patternCue = `${a} then ${b}${b}`;
-  else patternCue = `${a}${a} then ${b}${b}`;
+  const patternCue = `${unit.join('')} again`;
 
   return {
     type: 'shapes',

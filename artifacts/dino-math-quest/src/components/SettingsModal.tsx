@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { LearningView } from '../trail/LearningView';
 import { MathPace, SpeechSupport, useGame } from '../context/GameContext';
 import { Volume2, VolumeX, AlertTriangle, X, Music2 } from 'lucide-react';
 
@@ -46,6 +47,7 @@ function OptionButton({
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const { state, toggleMute, updateAdultSettings, resetGame } = useGame();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showLearning, setShowLearning] = useState(false);
 
   const handleReset = () => {
     resetGame();
@@ -76,7 +78,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
         <h2 className="mb-5 text-center text-3xl font-black text-gray-800">Grown-up Controls</h2>
 
-        {!showConfirm ? (
+        {showLearning ? <LearningView onBack={() => setShowLearning(false)} /> : !showConfirm ? (
           <div className="flex flex-col gap-4">
             {/* Sound toggle */}
             <button
@@ -90,6 +92,14 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             >
               <span>Sound {state.muteAudio ? 'Off' : 'On'}</span>
               {state.muteAudio ? <VolumeX size={36} /> : <Volume2 size={36} />}
+            </button>
+
+            <button
+              data-testid="button-learning-view"
+              onClick={() => setShowLearning(true)}
+              className="h-20 w-full rounded-2xl bg-emerald-50 px-6 text-left text-2xl font-bold text-emerald-800 active:scale-95"
+            >
+              🌿 What she is learning
             </button>
 
             <section className="rounded-3xl bg-slate-50 p-4">

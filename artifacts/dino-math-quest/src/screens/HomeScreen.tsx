@@ -2,11 +2,13 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useGame } from '../context/GameContext';
 import { LEARNING_AREAS } from '../content/dinoIslandContent';
+import { DinoArt } from '../components/DinoArt';
+import { DINOS } from '../lib/dinos';
 import { TriDino } from '../components/TriDino';
 
 const AREA_TAGLINES: Record<string, string> = {
   math: 'Count eggs, solve puzzles, find patterns!',
-  spelling: 'Build words, hear sounds, win letters!',
+  spelling: 'Build words, find letters!',
   speech: 'Sing along with Tri the Dino!',
   music: 'Tap the beat and make music!'
 };
@@ -115,6 +117,20 @@ export function HomeScreen() {
         <p className="text-center text-base font-bold text-slate-600 mb-4">
           Where do you want to go?
         </p>
+
+        <motion.button
+          data-testid="button-learning-area-trail"
+          whileTap={{ scale: 0.96 }}
+          onClick={() => startLearningArea('trail')}
+          className="mx-auto mb-3 flex w-full max-w-lg items-center gap-4 rounded-3xl border-2 border-white bg-orange-600 px-5 py-4 text-left text-white shadow-lg"
+        >
+          <DinoArt dino={DINOS[0]} decorative className="h-20 w-20 object-contain drop-shadow" />
+          <span className="flex-1">
+            <span className="block text-3xl font-extrabold leading-tight">Dino Trail</span>
+            <span className="block text-base font-bold leading-snug">Read, spell, count, build!</span>
+          </span>
+          <span className="text-4xl font-black" aria-hidden="true">➜</span>
+        </motion.button>
 
         <div className="mx-auto grid w-full max-w-lg grid-cols-2 gap-3">
           {/* Playable area cards */}

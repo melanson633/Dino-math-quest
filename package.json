@@ -8,6 +8,8 @@
     "preview:dino": "node scripts/run-dino.mjs preview",
     "build:replit": "node scripts/run-dino.mjs build",
     "build": "node scripts/run-dino.mjs build",
+    "test:trail-play": "pnpm --filter @workspace/scripts run test:trail-play",
+    "test:trail": "pnpm --filter @workspace/scripts run test:trail",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
